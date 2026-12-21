@@ -371,8 +371,8 @@
           </div>
           <div class="sub">3行目の書き出し（二日葬・一日葬どちらでも選べます）</div>
           <div class="c6 seg seg-wrap">
-            <label><input type="radio" name="leadIn" value="wake" checked><span id="leadInWake">通夜ならびに葬儀・告別式は</span></label>
-            <label><input type="radio" name="leadIn" value="funeral"><span id="leadInFuneral">葬儀ならびに告別式は</span></label>
+            <label><input type="radio" name="leadIn" value="wake" checked><span id="leadInWake">通夜並びに葬儀・告別式は</span></label>
+            <label><input type="radio" name="leadIn" value="funeral"><span id="leadInFuneral">葬儀並びに告別式は</span></label>
           </div>
           <div class="sub">3行目の表現「下記の通り○○相営みます」（立川本社・埼玉本社 共通）</div>
           <div class="c6 seg seg-wrap">
@@ -812,7 +812,7 @@
     const dword = esc(o.deathWord.trim() || '永眠致しました');
     const withWake = (o.leadIn || (two ? 'wake' : 'funeral')) === 'wake';   // 3行目の書き出し（形式を切り替えると自動で合わせ、あとから選び直せる）
     const thirdFree = (o.thirdCustom || '').trim();   // 自由入力があればそのまま使う（長いときは「下記」の前で2行に分けられるように）
-    const third = thirdFree ? esc(thirdFree).replace(/(.)(下記)/, '$1<br class="opt">$2') : (withWake ? `${esc(wl)}ならびに${esc(fl.replace('・', '･'))}は` : `${esc(fl.replace("・", "ならびに"))}は`) + `<br class="opt">下記の通り${esc(o.phrase || '')}相営みます`;
+    const third = thirdFree ? esc(thirdFree).replace(/(.)(下記)/, '$1<br class="opt">$2') : (withWake ? `${esc(wl)}並びに${esc(fl.replace('・', '･'))}は` : `${esc(fl.replace("・", "並びに"))}は`) + `<br class="opt">下記の通り${esc(o.phrase || '')}相営みます`;
     const first = T ? `故${W}${name}${W}<span class="gi">儀</span>${W}<br class="opt">${died}${dword}${age}`
                     : `${name}<span class="gi">儀</span>${age}<br class="opt">${died}${dword}`;
     H.push(`<div class="lead">
@@ -893,8 +893,8 @@
     document.querySelectorAll('.only-2day-fs').forEach(el => el.hidden = o.style === '1day');
     syncCustom();
     { const wl = labelOf(o, 'wake') || '通夜', fl = labelOf(o, 'funeral') || '告別式';   // 書き出しの選択肢は宗旨・名称に合わせて表示
-      document.getElementById('thirdCustom').placeholder = '例）' + ((o.leadIn === 'wake') ? `${wl}ならびに${fl.replace('・', '･')}は` : `${fl.replace("・", "ならびに")}は`) + `下記の通り${o.phrase || ''}相営みます`;
-      document.getElementById('leadInWake').textContent = `${wl}ならびに${fl}は`; document.getElementById('leadInFuneral').textContent = `${fl.replace("・", "ならびに")}は`; }
+      document.getElementById('thirdCustom').placeholder = '例）' + ((o.leadIn === 'wake') ? `${wl}並びに${fl.replace('・', '･')}は` : `${fl.replace("・", "並びに")}は`) + `下記の通り${o.phrase || ''}相営みます`;
+      document.getElementById('leadInWake').textContent = `${wl}並びに${fl}は`; document.getElementById('leadInFuneral').textContent = `${fl.replace("・", "並びに")}は`; }
     document.getElementById('declineTextWrap').hidden = o.decline === 'none';
     document.getElementById('religionCustomWrap').hidden = o.religion !== 'custom';
     document.getElementById('parkingTextWrap').hidden = !o.parking || o.parking === 'none';
@@ -1038,7 +1038,7 @@
     bad(o.funeralDate && o.funeralDate < today, 'funeralDate', '葬儀の日付が過去の日付です（前のお客様の内容が残っていませんか？）');
     bad(two && o.wakeStart && o.wakeEnd && o.wakeEnd <= o.wakeStart, 'wakeEnd', '通夜の終了時刻が開始時刻より前になっています');
     // 本文と日程の食い違い（3行目の書き出し・表現と、二日葬／一日葬）
-    bad(!(o.thirdCustom || '').trim() && !two && o.leadIn === 'wake', 'leadIn', '一日葬なのに、3行目の書き出しが「通夜ならびに～」になっています（下の日程には通夜がありません）');
+    bad(!(o.thirdCustom || '').trim() && !two && o.leadIn === 'wake', 'leadIn', '一日葬なのに、3行目の書き出しが「通夜並びに～」になっています（下の日程には通夜がありません）');
     bad(!(o.thirdCustom || '').trim() && two && /一日葬/.test(o.phrase || ''), 'phrase', `二日葬なのに、3行目の表現が「${o.phrase}」になっています`);
     bad(o.funeralStart && o.funeralEnd && o.funeralEnd <= o.funeralStart, 'funeralEnd', '葬儀の終了時刻が開始時刻より前になっています');
     return L;
@@ -1129,7 +1129,7 @@
       const prev = f.wakeDate.dataset.prev;
       if (!f.funeralDate.value || (prev && f.funeralDate.value === addDays(prev, 1))) f.funeralDate.value = addDays(e.target.value, 1);
     }
-    // 3行目の書き出し：二日葬にしたら「通夜ならびに～」、一日葬にしたら「葬儀・告別式は」（このあと選び直せる）
+    // 3行目の書き出し：二日葬にしたら「通夜並びに～」、一日葬にしたら「葬儀・告別式は」（このあと選び直せる）
     if (e.target.name === 'style') f.querySelector(`[name=leadIn][value="${f.style.value === '1day' ? 'funeral' : 'wake'}"]`).checked = true;
     // 葬儀の名称は宗旨で決まる（仏式「葬儀・告別式」・神式「葬場祭」・無宗教ほか「告別式」）。本社や形式では変えない（両本社共通）
     render();
