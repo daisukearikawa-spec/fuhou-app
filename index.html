@@ -186,8 +186,8 @@
   .rows .pad { visibility: hidden; }
   .rows .lbl { text-align-last: justify; white-space: nowrap; min-width: 5.2em; }
   .rows .val { white-space: nowrap; overflow: visible; }
-  .rows .access { grid-column: 1 / -1; font-family: var(--pgothic); font-weight: 400; font-size: 10.5pt; color: #333; text-align: center; line-height: 1.4; }
-  .rows .access p { margin: 0; }
+  .access { font-family: var(--pgothic); font-weight: 400; font-size: 10.5pt; color: #333; text-align: center; line-height: 1.4; margin: 0 0 1mm; }
+  .access p { margin: 0; }
   .access-box { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: #fafaf8; display: flex; flex-direction: column; gap: 6px; }
   .access-head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .access-head .check { margin-left: auto; }
@@ -222,7 +222,7 @@
   .msheet .mh { text-align: center; font-size: 24pt; font-weight: 600; letter-spacing: .3em; margin: 0 0 3mm; }
   .msheet .mn { text-align: center; font-size: 20pt; font-weight: 700; margin: 0 0 2mm; }
   .msheet .mi { text-align: center; font-size: 13pt; font-weight: 700; line-height: 1.6; margin: 0; }
-  .msheet .ma { text-align: center; font-family: var(--pgothic); font-size: 11pt; line-height: 1.45; color: #222; margin: 2mm 0 0; }
+  .msheet .ma { text-align: center; font-family: var(--pgothic); font-size: 11pt; line-height: 1.45; color: #222; margin: 0 0 2mm; }
   .msheet .ma p, .msheet .mnotes p { margin: 0; }
   .msheet .mmap { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 4mm 0; border: 1px solid #999; padding: 2mm; }
   .msheet .mmap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
@@ -238,7 +238,7 @@
   .msheet.land .mi { font-size: 12pt; line-height: 1.45; }
   .msheet .mi.both, .msheet.land .mi { display: none; }   /* 横向きは住所と電話を1行にまとめる */
   .msheet.land .mi.both { display: block; }
-  .msheet.land .ma { font-size: 10pt; margin-top: 1mm; }
+  .msheet.land .ma { font-size: 10pt; margin-bottom: 1mm; }
   .msheet.land .mmap { margin: 2.5mm 0; }
   .msheet.land .mnotes { font-size: 10pt; margin-bottom: 2mm; }
   .msheet.land .mf { font-size: 11pt; padding-top: 1.5mm; }
@@ -371,8 +371,8 @@
           </div>
           <div class="sub">3行目の書き出し（二日葬・一日葬どちらでも選べます）</div>
           <div class="c6 seg seg-wrap">
-            <label><input type="radio" name="leadIn" value="wake" checked><span id="leadInWake">通夜式ならびに葬儀・告別式は</span></label>
-            <label><input type="radio" name="leadIn" value="funeral"><span id="leadInFuneral">葬儀・告別式は</span></label>
+            <label><input type="radio" name="leadIn" value="wake" checked><span id="leadInWake">通夜ならびに葬儀・告別式は</span></label>
+            <label><input type="radio" name="leadIn" value="funeral"><span id="leadInFuneral">葬儀ならびに告別式は</span></label>
           </div>
           <div class="sub">3行目の表現「下記の通り○○相営みます」（立川本社・埼玉本社 共通）</div>
           <div class="c6 seg seg-wrap">
@@ -639,7 +639,7 @@
   // 宗旨ごとの式の名称（先頭が初期値）
   const CUSTOM = '__custom';
   const LABELS = {
-    buddhist: { wake: ['通夜式', '通夜'], funeral: ['葬儀・告別式', '告別式', '葬儀'] },
+    buddhist: { wake: ['通夜', '通夜式'], funeral: ['葬儀・告別式', '告別式', '葬儀'] },
     shinto:   { wake: ['通夜祭'], funeral: ['葬場祭'] },
     none:     { wake: ['通夜', 'お別れの会', '偲ぶ会'], funeral: ['告別式', 'お別れの会', '偲ぶ会', 'お別れ会', '送る会'] },
   };
@@ -812,7 +812,7 @@
     const dword = esc(o.deathWord.trim() || '永眠致しました');
     const withWake = (o.leadIn || (two ? 'wake' : 'funeral')) === 'wake';   // 3行目の書き出し（形式を切り替えると自動で合わせ、あとから選び直せる）
     const thirdFree = (o.thirdCustom || '').trim();   // 自由入力があればそのまま使う（長いときは「下記」の前で2行に分けられるように）
-    const third = thirdFree ? esc(thirdFree).replace(/(.)(下記)/, '$1<br class="opt">$2') : (withWake ? `${esc(wl)}ならびに${esc(fl.replace('・', '･'))}は` : `${esc(fl)}は`) + `<br class="opt">下記の通り${esc(o.phrase || '')}相営みます`;
+    const third = thirdFree ? esc(thirdFree).replace(/(.)(下記)/, '$1<br class="opt">$2') : (withWake ? `${esc(wl)}ならびに${esc(fl.replace('・', '･'))}は` : `${esc(fl.replace("・", "ならびに"))}は`) + `<br class="opt">下記の通り${esc(o.phrase || '')}相営みます`;
     const first = T ? `故${W}${name}${W}<span class="gi">儀</span>${W}<br class="opt">${died}${dword}${age}`
                     : `${name}<span class="gi">儀</span>${age}<br class="opt">${died}${dword}`;
     H.push(`<div class="lead">
@@ -846,8 +846,6 @@
     let rh = rows.map(([l, v, k]) => `<div class="lbl" data-k="${k}">${esc(l) || '&nbsp;'}</div>` + (typeof v === 'object'
       ? `<div class="val date" data-k="${k}"><span class="fit">${v.date}</span></div><div class="val time" data-k="${k}"><span class="fit">${v.time}</span></div>`
       : `<div class="val wide" data-k="${k}"><span class="fit">${v}</span></div>`)).join('');
-    const acc = o.venueAccess.split('\n').map(x => x.trim()).filter(Boolean);
-    if (o.showAccess && acc.length) rh += `<div class="access" data-k="access">${acc.map(x => `<p>${esc(x)}</p>`).join('')}</div>`;
     H.push(`<div class="rows">${rh}</div>`);
     if (o.decline !== 'none') {
       const t = o.declineText.trim() || DECLINE[o.decline];
@@ -863,6 +861,9 @@
     const src = o.mapData || v?.map;
     const mv = `--mz:${(+o.mapZoom || 100) / 100};--mx:${o.mapX ?? 50}%;--my:${o.mapY ?? 50}%`;
     H.push(src ? `<div class="map" data-k="map" style="${mv}"><img src="${esc(src)}" alt="地図" draggable="false"></div>` : `<div class="map empty" data-k="map">（地図なし）<br>画像をここにドラッグ＆ドロップ、または Ctrl+V で貼り付け</div>`);
+    // アクセス案内は地図のすぐ下
+    const acc = o.venueAccess.split('\n').map(x => x.trim()).filter(Boolean);
+    if (o.showAccess && acc.length) H.push(`<div class="access" data-k="access">${acc.map(x => `<p>${esc(x)}</p>`).join('')}</div>`);
     if (!T && notes.length) H.push(`<div class="notes" data-k="notes">${notes.join('')}</div>`);
 
     const qr = OF.contact?.qr;
@@ -892,8 +893,8 @@
     document.querySelectorAll('.only-2day-fs').forEach(el => el.hidden = o.style === '1day');
     syncCustom();
     { const wl = labelOf(o, 'wake') || '通夜', fl = labelOf(o, 'funeral') || '告別式';   // 書き出しの選択肢は宗旨・名称に合わせて表示
-      document.getElementById('thirdCustom').placeholder = '例）' + ((o.leadIn === 'wake') ? `${wl}ならびに${fl.replace('・', '･')}は` : `${fl}は`) + `下記の通り${o.phrase || ''}相営みます`;
-      document.getElementById('leadInWake').textContent = `${wl}ならびに${fl}は`; document.getElementById('leadInFuneral').textContent = `${fl}は`; }
+      document.getElementById('thirdCustom').placeholder = '例）' + ((o.leadIn === 'wake') ? `${wl}ならびに${fl.replace('・', '･')}は` : `${fl.replace("・", "ならびに")}は`) + `下記の通り${o.phrase || ''}相営みます`;
+      document.getElementById('leadInWake').textContent = `${wl}ならびに${fl}は`; document.getElementById('leadInFuneral').textContent = `${fl.replace("・", "ならびに")}は`; }
     document.getElementById('declineTextWrap').hidden = o.decline === 'none';
     document.getElementById('religionCustomWrap').hidden = o.religion !== 'custom';
     document.getElementById('parkingTextWrap').hidden = !o.parking || o.parking === 'none';
@@ -1167,8 +1168,8 @@
       ${o.venueAddr.trim() ? `<p class="mi">${esc(o.venueAddr.trim())}</p>` : ''}
       ${o.venueTel.trim() ? `<p class="mi">電話${W}${esc(o.venueTel.trim())}</p>` : ''}
       <p class="mi both">${[o.venueAddr.trim(), o.venueTel.trim() ? '電話' + W + o.venueTel.trim() : ''].filter(Boolean).map(esc).join(W + W)}</p>
-      ${acc.length ? `<div class="ma">${acc.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
       <div class="mmap">${src ? `<img src="${esc(src)}" alt="地図">` : '（地図なし）'}</div>
+      ${acc.length ? `<div class="ma">${acc.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
       ${notes.length ? `<div class="mnotes">${notes.join('')}</div>` : ''}
       <div class="mf"><p>${esc(o.cCompany)}</p>${tel ? `<p>${tel}</p>` : ''}</div>
     </div></div>`;
