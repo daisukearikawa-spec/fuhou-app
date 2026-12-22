@@ -812,7 +812,7 @@
     const dword = esc(o.deathWord.trim() || '永眠致しました');
     const withWake = (o.leadIn || (two ? 'wake' : 'funeral')) === 'wake';   // 3行目の書き出し（形式を切り替えると自動で合わせ、あとから選び直せる）
     const thirdFree = (o.thirdCustom || '').trim();   // 自由入力があればそのまま使う（長いときは「下記」の前で2行に分けられるように）
-    const third = thirdFree ? esc(thirdFree).replace(/(.)(下記)/, '$1<br class="opt">$2') : (withWake ? `${esc(wl)}並びに${esc(fl.replace('・', '･'))}は` : `${esc(fl.replace("・", "並びに"))}は`) + `<br class="opt">下記の通り${esc(o.phrase || '')}相営みます`;
+    const third = thirdFree ? esc(thirdFree).replace(/(.)(下記)/, '$1<br class="opt">$2') : (withWake ? `${esc(wl.replace(/^通夜式$/, "通夜"))}並びに${esc(fl)}は` : `${esc(fl.replace("・", "並びに"))}は`) + `<br class="opt">下記の通り${esc(o.phrase || '')}相営みます`;
     const first = T ? `故${W}${name}${W}<span class="gi">儀</span>${W}<br class="opt">${died}${dword}${age}`
                     : `${name}<span class="gi">儀</span>${age}<br class="opt">${died}${dword}`;
     H.push(`<div class="lead">
@@ -893,8 +893,8 @@
     document.querySelectorAll('.only-2day-fs').forEach(el => el.hidden = o.style === '1day');
     syncCustom();
     { const wl = labelOf(o, 'wake') || '通夜', fl = labelOf(o, 'funeral') || '告別式';   // 書き出しの選択肢は宗旨・名称に合わせて表示
-      document.getElementById('thirdCustom').placeholder = '例）' + ((o.leadIn === 'wake') ? `${wl}並びに${fl.replace('・', '･')}は` : `${fl.replace("・", "並びに")}は`) + `下記の通り${o.phrase || ''}相営みます`;
-      document.getElementById('leadInWake').textContent = `${wl}並びに${fl}は`; document.getElementById('leadInFuneral').textContent = `${fl.replace("・", "並びに")}は`; }
+      document.getElementById('thirdCustom').placeholder = '例）' + ((o.leadIn === 'wake') ? `${wl.replace(/^通夜式$/, "通夜")}並びに${fl}は` : `${fl.replace("・", "並びに")}は`) + `下記の通り${o.phrase || ''}相営みます`;
+      document.getElementById('leadInWake').textContent = `${wl.replace(/^通夜式$/, "通夜")}並びに${fl}は`; document.getElementById('leadInFuneral').textContent = `${fl.replace("・", "並びに")}は`; }
     document.getElementById('declineTextWrap').hidden = o.decline === 'none';
     document.getElementById('religionCustomWrap').hidden = o.religion !== 'custom';
     document.getElementById('parkingTextWrap').hidden = !o.parking || o.parking === 'none';
