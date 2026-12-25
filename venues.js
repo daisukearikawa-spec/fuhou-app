@@ -52,10 +52,8 @@ window.FUHOU_CONFIG = {
       "tel": "049-283-0111",
       "access": "東武東上線「坂戸駅」北口より徒歩2分",
       "map": "assets/map_sakado_ekimae.png",
-      "notes": [
-        "■カーナビをご利用の場合、「住所での検索」をお願い致します。",
-        "（電話番号で検索すると、正確に表示されない場合がございます。）"
-      ],
+      "notes": [],
+      "naviNote": true,
       "parking": "limited"
     },
     {

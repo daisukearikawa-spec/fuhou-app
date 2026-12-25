@@ -484,6 +484,7 @@
           </div>
           </details>
           <label class="c6">地図の周りの注意書き（1行ずつ・駐車場以外）<textarea name="venueNotes" rows="3"></textarea></label>
+          <label class="c6 check" title="「（電話番号で検索すると、正確に表示されない場合がございます。）」の行も一緒に載ります。訃報ごとに選べます"><input type="checkbox" name="naviNote">「■カーナビをご利用の場合、「住所での検索」を…」を載せる</label>
           <label class="c6 check" title="駅から遠い式場は、式場を選ぶと最初からチェックが入ります。訃報ごとに外せます"><input type="checkbox" name="farStation">「※最寄駅からは距離がございます」を載せる</label>
           <div class="c6" style="font-size:12px;color:var(--muted)">駐車場注意</div>
           <div class="c6 seg seg-wrap">
@@ -656,6 +657,7 @@
   function syncCustom() {
     document.querySelectorAll('.custom-wrap').forEach(el => el.hidden = f[el.dataset.for].value !== CUSTOM);
   }
+  const NAVI_NOTE = ['■カーナビをご利用の場合、「住所での検索」をお願い致します。', '（電話番号で検索すると、正確に表示されない場合がございます。）'];   // カーナビの案内（式場データの naviNote:true で最初からチェック）
   const FAR_STATION = '※最寄駅からは距離がございます';   // 駅から遠い式場の注意書き（式場データの farStation:true で最初からチェック）
   const PARKING = {
     none: '',
@@ -709,6 +711,10 @@
     if (!o || typeof o !== 'object') return o;
     if ('style' in o && !('leadIn' in o)) o = { ...o, leadIn: o.style === '1day' ? 'funeral' : 'wake' };   // 書き出しの選択がない
     if (o.phrase in OLD_PHRASE) o = { ...o, phrase: OLD_PHRASE[o.phrase] };   // 以前の3行目の表現の選択肢
+    if (!('naviNote' in o)) {   // カーナビの案内が注意書き欄に文章で入っていた頃のデータ → チェックに移す
+      const L = String(o.venueNotes || '').split('\n'), rest = L.filter(s => !NAVI_NOTE.includes(s.trim()));
+      o = { ...o, naviNote: L.some(s => s.trim() === NAVI_NOTE[0]), venueNotes: rest.join('\n') };
+    }
     return o;
   }
   function write(o) {
@@ -784,6 +790,7 @@
     f.venueAccess.value = Array.isArray(v.access) ? v.access.join('\n') : (v.access || '');
     f.showAccess.checked = v.showAccess !== false;   // 未確認のアクセス文は showAccess:false で登録（確認後に上書き保存で ON になる）
     f.venueNotes.value = (v.notes || []).join('\n');
+    f.naviNote.checked = !!v.naviNote;
     f.farStation.checked = !!v.farStation;
     f.querySelector(`[name=parking][value="${PARKING[v.parking] !== undefined ? v.parking : 'none'}"]`).checked = true;
     f.parkingText.value = v.parkingText || PARKING[v.parking] || '';
@@ -853,6 +860,7 @@
     }
 
     const notes = o.venueNotes.split('\n').map(s => s.trim()).filter(Boolean).map(s => `<p>${esc(s)}</p>`);
+    if (o.naviNote) notes.unshift(...NAVI_NOTE.map(s => `<p>${esc(s)}</p>`));
     if (o.farStation) notes.push(`<p>${esc(FAR_STATION)}</p>`);
     const park = o.parking && o.parking !== 'none' ? (o.parkingText.trim() || PARKING[o.parking]) : '';
     if (park) notes.push(`<p class="park">${esc(park)}</p>`);
@@ -1067,7 +1075,7 @@
   const HL = { lead3: 'leadIn phrase thirdCustom', lead1: 'dLast dFirst dLastKana dFirstKana age deathDate deathTime deathWord', wake: 'wakeSel wakeCustom wakeDate wakeStart wakeEnd',
     funeral: 'funeralSel funeralCustom funeralDate funeralStart funeralEnd', chief: 'cLast cFirst cLastKana cFirstKana relOn relSel relCustom',
     venue: 'venueFilter venueId venueName roomSel venueRoom', addr: 'venueAddr', tel: 'venueTel', access: 'venueAccess showAccess',
-    map: 'mapZoom mapX mapY mapAuto', notes: 'venueNotes farStation parking parkingText', kouden: 'decline declineText',
+    map: 'mapZoom mapX mapY mapAuto', notes: 'venueNotes naviNote farStation parking parkingText', kouden: 'decline declineText',
     footer: 'cLabel1 cLabel2 cCompany cTel cFax cQrCaption' };
   const HL_OF = {}; for (const [k, s] of Object.entries(HL)) s.split(' ').forEach(n => HL_OF[n] = k);
   let hlKey = null;
@@ -1156,6 +1164,7 @@
     const src = o.mapData || v?.map;
     const acc = o.showAccess ? o.venueAccess.split('\n').map(x => x.trim()).filter(Boolean) : [];
     const notes = o.venueNotes.split('\n').map(s => s.trim()).filter(Boolean).map(s => `<p>${esc(s)}</p>`);
+    if (o.naviNote) notes.unshift(...NAVI_NOTE.map(s => `<p>${esc(s)}</p>`));
     if (o.farStation) notes.push(`<p>${esc(FAR_STATION)}</p>`);
     const park = o.parking && o.parking !== 'none' ? (o.parkingText.trim() || PARKING[o.parking]) : '';
     if (park) notes.push(`<p class="park">${esc(park)}</p>`);
@@ -1282,7 +1291,7 @@
       mf.dlg.close();
       printMapSheet({ venueId: v.id, mapData: null, venueName: v.name, venueRoom: '', venueAddr: v.address || '', venueTel: v.tel || '',
         venueAccess: Array.isArray(v.access) ? v.access.join('\n') : (v.access || ''), showAccess: v.showAccess !== false,
-        venueNotes: (v.notes || []).join('\n'), farStation: !!v.farStation, parking: v.parking || 'none', parkingText: v.parkingText || PARKING[v.parking] || '',
+        venueNotes: (v.notes || []).join('\n'), naviNote: !!v.naviNote, farStation: !!v.farStation, parking: v.parking || 'none', parkingText: v.parkingText || PARKING[v.parking] || '',
         cCompany: c.company || '', cTel: c.tel || '', cFax: c.fax || '' });
     };
     document.getElementById('mfUse').onclick = () => {
@@ -1427,6 +1436,7 @@
       access: f.venueAccess.value.split('\n').map(x => x.trim()).filter(Boolean).join('\n'),
       showAccess: f.showAccess.checked,
       notes: f.venueNotes.value.split('\n').map(s => s.trim()).filter(Boolean),
+      naviNote: f.naviNote.checked,
       farStation: f.farStation.checked,
       parking: f.parking.value,
       parkingText: f.parking.value !== 'none' && f.parkingText.value.trim() !== PARKING[f.parking.value] ? f.parkingText.value.trim() : '',
